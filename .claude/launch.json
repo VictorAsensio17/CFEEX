@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cfeex-static",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\Usuario\\AppData\\Local\\Temp\\claude\\7b0c973806cfb255\\6a83225b-01dd-4a0f-a8c8-6306625d5e67\\scratchpad\\serve.ps1", "-Root", "C:\\Users\\Usuario\\Desktop\\CFEEXPW", "-Port", "8765"],
+      "port": 8765
+    }
+  ]
+}
