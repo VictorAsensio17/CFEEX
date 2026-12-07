@@ -2,14 +2,14 @@
     RewriteEngine On
     RewriteBase /
     
+    # Forzar HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    
     # Redirigir URLs sin extensión .html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^([^\.]+)$ $1.html [NC, L]
-    
-    # Forzar HTTPS
-    # RewriteCond %{HTTPS} off
-    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteRule ^([^\.]+)$ $1.html [NC,L]
     
     # Cache para recursos estáticos
     <FilesMatch "\.(jpg|jpeg|png|gif|ico|css|js)$">
@@ -33,7 +33,15 @@
 
 # Encabezados de seguridad
 <IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set X-XSS-Protection "1; mode=block"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 </IfModule>
+
+# Bloquear acceso a archivos internos del proyecto
+<FilesMatch "^(\.|package\.json$|.*\.md$)">
+    Require all denied
+</FilesMatch>
