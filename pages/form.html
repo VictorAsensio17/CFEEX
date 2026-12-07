@@ -83,6 +83,8 @@
 
                     <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">Enviar Solicitud de Ingreso</button>
 
+                    <div id="formCooldown" role="status" aria-live="polite" style="margin-top: 15px; font-weight: 500; display: none; text-align: center; color: #e67e22;"></div>
+
                     <div id="formStatus" style="margin-top: 15px; font-weight: 500; display: none; text-align: center;"></div>
                 </form>
               </div>
@@ -160,7 +162,42 @@
 
     <script src="../js/form-guard.js"></script>
     <script>
-        const admissionGuard = createFormGuard(document.getElementById('admissionForm'));
+        const admissionGuard = createFormGuard(document.getElementById('admissionForm'), { cooldownMs: 60000 });
+
+        // Bloqueo de 1 minuto entre solicitudes desde el mismo dispositivo:
+        // desactiva los campos y muestra una cuenta atrás (también tras recargar la página)
+        let cooldownTimer = null;
+        function lockAdmissionFormIfNeeded() {
+            const form = document.getElementById('admissionForm');
+            const notice = document.getElementById('formCooldown');
+            const fields = Array.from(form.querySelectorAll('input, select, textarea, button'));
+
+            const update = () => {
+                const remaining = admissionGuard.remainingCooldownMs();
+                if (remaining <= 0) {
+                    const wasCountingDown = cooldownTimer !== null;
+                    clearInterval(cooldownTimer);
+                    cooldownTimer = null;
+                    if (wasCountingDown) {
+                        // Termina el minuto: se reactiva el formulario y se retiran los avisos anteriores
+                        fields.forEach((field) => { field.disabled = false; });
+                        notice.style.display = 'none';
+                        notice.textContent = '';
+                        document.getElementById('formStatus').style.display = 'none';
+                    }
+                    return;
+                }
+                fields.forEach((field) => { field.disabled = true; });
+                notice.style.display = 'block';
+                notice.textContent = `Ya se ha enviado una solicitud desde este dispositivo. Podrás enviar otra en ${Math.ceil(remaining / 1000)} s.`;
+            };
+
+            update();
+            if (!cooldownTimer && admissionGuard.remainingCooldownMs() > 0) {
+                cooldownTimer = setInterval(update, 1000);
+            }
+        }
+        lockAdmissionFormIfNeeded();
 
         document.getElementById('admissionForm').addEventListener('submit', function(e) {
             e.preventDefault(); // Evita que la página se recargue
@@ -252,6 +289,8 @@
                     // Restaurar el botón a su estado original
                     btn.innerText = originalText;
                     btn.disabled = false;
+                    // Si el envío ha ido bien, el formulario queda bloqueado 1 minuto
+                    lockAdmissionFormIfNeeded();
                 });
         });
     </script>

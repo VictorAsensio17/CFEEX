@@ -26,15 +26,27 @@
             }
         };
 
+        // Milisegundos que faltan para poder volver a enviar (0 si ya se puede)
+        const remainingCooldownMs = () => {
+            const elapsed = Date.now() - readLastSent();
+            if (elapsed < 0) {
+                // El reloj del equipo se ha atrasado: se reinicia el minuto desde ahora
+                try { localStorage.setItem(settings.storageKey, String(Date.now())); } catch (error) { /* sin almacenamiento */ }
+                return settings.cooldownMs;
+            }
+            return Math.max(0, settings.cooldownMs - elapsed);
+        };
+
         return {
             honeypotName: settings.honeypotName,
+            remainingCooldownMs,
 
             // 'ok' | 'bot' | 'too_fast' | 'cooldown'
             check() {
                 const trap = form.elements[settings.honeypotName];
                 if (trap && trap.value.trim() !== '') return 'bot';
                 if (Date.now() - loadedAt < settings.minFillMs) return 'too_fast';
-                if (Date.now() - readLastSent() < settings.cooldownMs) return 'cooldown';
+                if (remainingCooldownMs() > 0) return 'cooldown';
                 return 'ok';
             },
 
