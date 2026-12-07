@@ -1,0 +1,275 @@
+/* ============================================
+   CAPA DE MOVIMIENTO - CFEEX
+   Se carga después de styles.css y responsive.css.
+
+   Criterio (web institucional / marketing, tono profesional):
+   - Pulido sutil: las entradas combinan opacidad + desplazamiento corto + desenfoque.
+   - Interacciones frecuentes (menú, flechas, botones): rápidas, < 300 ms.
+   - Momentos poco frecuentes (cabecera, cifras): algo más expresivos.
+   - Solo se animan transform, opacity y filter.
+   - prefers-reduced-motion desactiva todo el movimiento decorativo.
+   ============================================ */
+
+:root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-press: 110ms;
+    --dur-fast: 180ms;
+    --dur-base: 260ms;
+    --dur-enter: 640ms;
+
+    /* Sustituye a "all 0.3s ease": propiedades concretas y curva propia */
+    --transition:
+        color var(--dur-fast) var(--ease-out),
+        background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        box-shadow var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out),
+        opacity var(--dur-fast) var(--ease-out),
+        filter var(--dur-fast) var(--ease-out);
+}
+
+@keyframes cfx-enter {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+@keyframes cfx-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ============================================
+   1. TRANSICIÓN ENTRE PÁGINAS (navegadores compatibles)
+   Fundido corto; la barra de navegación se mantiene fija.
+   ============================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.navbar {
+    view-transition-name: site-nav;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: var(--ease-out);
+}
+
+/* ============================================
+   2. CABECERAS (HERO): entrada escalonada al cargar
+   ============================================ */
+
+.hero .hero-content > * {
+    animation: cfx-enter var(--dur-enter) var(--ease-out) both;
+    animation-delay: calc(120ms + var(--i, 0) * 90ms);
+}
+
+.hero .hero-content > :nth-child(2) { --i: 1; }
+.hero .hero-content > :nth-child(3) { --i: 2; }
+.hero .hero-content > :nth-child(4) { --i: 3; }
+
+/* Gráficas de la portada: llegan justo después del texto */
+.hero .hero-image {
+    animation: cfx-enter 760ms var(--ease-out) 420ms both;
+}
+
+/* Imagen de fondo: aparece y se asienta cuando termina de cargar */
+.cfx-motion .hero > img {
+    opacity: 0;
+    transform: scale(1.04);
+}
+
+.cfx-motion .hero > img.is-loaded {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 700ms var(--ease-out),
+        transform 1800ms var(--ease-out);
+}
+
+/* ============================================
+   3. APARICIÓN AL HACER SCROLL
+   motion.js añade [data-reveal] solo si el usuario no ha pedido menos movimiento.
+   ============================================ */
+
+[data-reveal] {
+    transition:
+        opacity 600ms var(--ease-out),
+        transform 600ms var(--ease-out),
+        filter 600ms var(--ease-out);
+    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+/* Solo se define el estado oculto: al hacerse visible, cada elemento
+   recupera sus propios estilos (incluido el hover de las tarjetas). */
+[data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+}
+
+/* Una vez visibles, las tarjetas recuperan su hover rápido (sin retardo) */
+[data-reveal].is-revealed {
+    transition: var(--transition);
+    transition-delay: 0ms;
+}
+
+/* ============================================
+   4. CIFRAS (contador al entrar en pantalla)
+   ============================================ */
+
+.stat-number {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   5. NAVEGACIÓN
+   ============================================ */
+
+/* Sombra más marcada al desplazarse: separa la barra del contenido */
+.navbar {
+    transition: box-shadow var(--dur-base) var(--ease-out);
+}
+
+.navbar.is-scrolled {
+    box-shadow: 0 10px 30px rgba(10, 38, 34, 0.32);
+}
+
+/* Subrayado con transform en lugar de animar "width" */
+.nav-links a::after {
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-base) var(--ease-out);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+    width: 100%;
+    transform: scaleX(1);
+}
+
+@media (max-width: 768px) {
+    /* Panel lateral: ahora se desliza de verdad (antes saltaba por display:none) */
+    .nav-links {
+        display: flex;
+        visibility: hidden;
+        transform: translateX(110%);
+        transition:
+            transform 240ms var(--ease-out),
+            visibility 0s linear 240ms;
+    }
+
+    .nav-links.active {
+        visibility: visible;
+        transform: none;
+        transition:
+            transform 340ms var(--ease-out),
+            visibility 0s;
+    }
+
+    .nav-links a::after,
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+        width: calc(100% - 1.8rem);
+    }
+
+    /* Velo detrás del panel: indica que el resto de la página queda en segundo plano */
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(10, 38, 34, 0.42);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur-base) var(--ease-out);
+    }
+
+    body.menu-open::after {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* ============================================
+   6. RESPUESTA AL PULSAR
+   ============================================ */
+
+.btn:active,
+.cta-button:active,
+.view-all:active,
+.filter-btn:active,
+.resources-arrow:active:not(:disabled),
+.chart-carousel-arrow:active:not(:disabled),
+.mobile-menu-btn:active {
+    transform: scale(0.97);
+    transition-duration: var(--dur-press);
+}
+
+/* Iconos sociales: elevación contenida, sin zoom doble */
+.social-icon:hover img {
+    transform: none;
+}
+
+.chart-carousel-dots span {
+    transition:
+        width var(--dur-base) var(--ease-out),
+        background-color var(--dur-base) var(--ease-out);
+}
+
+/* ============================================
+   7. MODALES
+   ============================================ */
+
+.modal {
+    animation: cfx-fade 200ms var(--ease-out);
+}
+
+.modal-content {
+    animation: cfx-enter 320ms var(--ease-out);
+}
+
+/* ============================================
+   8. ACCESIBILIDAD: MENOS MOVIMIENTO
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    [data-reveal],
+    .cfx-motion .hero > img {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+    }
+
+    .radar-emitter {
+        display: none;
+    }
+}

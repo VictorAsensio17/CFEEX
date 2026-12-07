@@ -1339,3 +1339,10 @@ textarea {
     border-color: var(--primary-color);
     color: var(--primary-color);
 }
+
+/* --- Legibilidad: las etiquetas pequeñas de sección usan el verde oscuro
+   (#11806b, contraste 4.6:1 sobre blanco; el verde principal se queda en 3:1) --- */
+.pillars h2,
+.section-header h2 {
+    color: var(--secondary-color) !important;
+}
