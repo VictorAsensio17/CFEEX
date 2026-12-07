@@ -1346,3 +1346,12 @@ textarea {
 .section-header h2 {
     color: var(--secondary-color) !important;
 }
+
+/* --- Campo trampa anti-spam: invisible para personas, visible para bots --- */
+.hp-field {
+    position: absolute !important;
+    left: -10000px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}

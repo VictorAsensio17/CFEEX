@@ -411,51 +411,6 @@
         </div>
     </footer>
 
-    <script>
-        document.getElementById('admissionForm')?.addEventListener('submit', function(e) {
-            e.preventDefault(); // Evita que la página se recargue
-            
-            const form = this;
-            const btn = document.getElementById('submitBtn');
-            const statusDiv = document.getElementById('formStatus');
-            
-            // Cambiar el botón a estado de carga
-            const originalText = btn.innerText;
-            btn.innerText = 'Enviando...';
-            btn.disabled = true;
-            statusDiv.style.display = 'none'; // Ocultar mensajes previos
-            
-            // Recoger los datos del formulario
-            const formData = new FormData(form);
-            
-            // Añadir la Fecha actual automáticamente (formato dd/mm/yyyy, hh:mm:ss)
-            const fechaActual = new Date().toLocaleString('es-ES');
-            formData.append('Fecha', fechaActual);
-
-            // URL de tu API de Apps Script
-            const scriptURL = 'https://script.google.com/macros/s/AKfycbwJ1wBTtwcmrZwL016VQdLTjIOtpqrhIRSV2enV0ngjFYX5_SgAEwZoxkQZvGMaYpBW/exec';
-
-            // Enviar datos vía POST
-            fetch(scriptURL, { method: 'POST', body: formData })
-                .then(response => {
-                    statusDiv.style.display = 'block';
-                    statusDiv.style.color = '#1abc9c'; // Color principal del club
-                    statusDiv.innerText = '¡Solicitud enviada con éxito! Nos pondremos en contacto contigo pronto.';
-                    form.reset(); // Limpiar el formulario
-                })
-                .catch(error => {
-                    statusDiv.style.display = 'block';
-                    statusDiv.style.color = '#e74c3c'; // Rojo para indicar error
-                    statusDiv.innerText = 'Hubo un error al enviar la solicitud. Por favor, inténtalo de nuevo.';
-                    console.error('Error!', error.message);
-                })
-                .finally(() => {
-                    // Restaurar el botón a su estado original
-                    btn.innerText = originalText;
-                    btn.disabled = false;
-                });
-        });
-    </script>
 
 <script src="js/main.js"></script>
 <script src="js/motion.js"></script>

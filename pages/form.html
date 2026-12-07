@@ -43,19 +43,23 @@
                 <h3 style="font-size: 1.5rem; margin-bottom: 25px; color: var(--text-dark);">Solicitud de ingreso</h3>
 
                   <form id="admissionForm">
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="website">No rellenes este campo</label>
+                        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="form-group">
                         <label for="Nombre">Nombre completo</label>
-                        <input type="text" id="Nombre" name="Nombre" placeholder="Ej: Juan Pérez García" required>
+                        <input type="text" id="Nombre" name="Nombre" placeholder="Ej: Juan Pérez García" maxlength="100" autocomplete="name" required>
                     </div>
 
                     <div class="form-group">
                         <label for="Telefono">Teléfono</label>
-                        <input type="tel" id="Telefono" name="Telefono" placeholder="Ej: +34 600 000 000" required>
+                        <input type="tel" id="Telefono" name="Telefono" placeholder="Ej: +34 600 000 000" maxlength="20" pattern="[0-9+()\s\-]{6,20}" title="Solo números, espacios y los signos + ( ) -" autocomplete="tel" required>
                     </div>
 
                     <div class="form-group">
                          <label for="Email">Email universitario/personal</label>
-                        <input type="email" id="Email" name="Email" placeholder="Ej:usuario@alumnos.unex.es/@gmail.com" required>
+                        <input type="email" id="Email" name="Email" placeholder="Ej:usuario@alumnos.unex.es/@gmail.com" maxlength="120" autocomplete="email" required>
                     </div>
 
                     <div class="form-group">
@@ -74,7 +78,7 @@
 
                     <div class="form-group">
                         <label for="Mensaje">Facultad / Campo de referencia</label>
-                        <textarea id="Mensaje" name="Mensaje" placeholder="Ej: Facultad de Ciencias Económicas y Empresariales / Profesional en Finanzas" rows="3" required></textarea>
+                        <textarea id="Mensaje" name="Mensaje" placeholder="Ej: Facultad de Ciencias Económicas y Empresariales / Profesional en Finanzas" rows="3" maxlength="300" required></textarea>
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">Enviar Solicitud de Ingreso</button>
@@ -154,13 +158,34 @@
         </div>
     </footer>
 
+    <script src="../js/form-guard.js"></script>
     <script>
+        const admissionGuard = createFormGuard(document.getElementById('admissionForm'));
+
         document.getElementById('admissionForm').addEventListener('submit', function(e) {
             e.preventDefault(); // Evita que la página se recargue
 
             const form = this;
             const btn = document.getElementById('submitBtn');
             const statusDiv = document.getElementById('formStatus');
+
+            // Filtro anti-spam: a los bots se les muestra éxito sin enviar nada
+            const guardResult = admissionGuard.check();
+            if (guardResult === 'bot') {
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#1abc9c';
+                statusDiv.innerText = '¡Solicitud enviada con éxito! Revisa tu correo para la confirmación.';
+                form.reset();
+                return;
+            }
+            if (guardResult === 'too_fast' || guardResult === 'cooldown') {
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#e67e22';
+                statusDiv.innerText = guardResult === 'cooldown'
+                    ? 'Ya hemos recibido una solicitud desde este dispositivo. Espera un minuto antes de enviar otra.'
+                    : 'Revisa los datos un momento antes de enviar la solicitud.';
+                return;
+            }
 
             // Cambiar el botón a estado de carga
             const originalText = btn.innerText;
@@ -170,6 +195,10 @@
             
             // Recoger los datos del formulario
             const formData = new FormData(form);
+            formData.delete(admissionGuard.honeypotName);
+            ['Nombre', 'Telefono', 'Email', 'Grupo', 'Mensaje'].forEach((field) => {
+                formData.set(field, admissionGuard.clean(formData.get(field), 300));
+            });
             
             // Añadir la Fecha actual automáticamente
             const fechaActual = new Date().toLocaleString('es-ES');
@@ -208,6 +237,7 @@
                         statusDiv.style.color = '#1abc9c'; // Color principal del club
                         statusDiv.innerText = '¡Solicitud enviada con éxito! Revisa tu correo para la confirmación.';
                         form.reset(); // Limpiar el formulario
+                        admissionGuard.markSent();
                     } else {
                         throw new Error('El Webhook falló.');
                     }
@@ -226,7 +256,6 @@
         });
     </script>
 
-    <script src="../js/scripts.js"></script>
 <script src="../js/motion.js"></script>
 </body>
 </html>

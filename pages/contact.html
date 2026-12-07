@@ -114,24 +114,28 @@
                     
                     <form id="contactForm" action="https://formspree.io/f/xqeolona" method="POST">
                         <input type="hidden" name="_subject" value="Nuevo mensaje desde el formulario de contacto">
+                        <div class="hp-field" aria-hidden="true">
+                        <label for="_gotcha">No rellenes este campo</label>
+                        <input type="text" id="_gotcha" name="_gotcha" tabindex="-1" autocomplete="off">
+                    </div>
                         <div class="form-group">
                             <label for="contactName">Nombre Completo</label>
-                            <input type="text" id="contactName" name="name" placeholder="Tu nombre" required>
+                            <input type="text" id="contactName" name="name" placeholder="Tu nombre" maxlength="100" autocomplete="name" required>
                         </div>
 
                         <div class="form-group">
                             <label for="contactEmail">Email</label>
-                            <input type="email" id="contactEmail" name="email" placeholder="tu@email.com" required>
+                            <input type="email" id="contactEmail" name="email" placeholder="tu@email.com" maxlength="120" autocomplete="email" required>
                         </div>
 
                         <div class="form-group">
                             <label for="contactSubject">Asunto</label>
-                            <input type="text" id="contactSubject" name="subject" placeholder="Asunto del mensaje" required>
+                            <input type="text" id="contactSubject" name="subject" placeholder="Asunto del mensaje" maxlength="150" required>
                         </div>
 
                         <div class="form-group">
                             <label for="contactMessage">Mensaje</label>
-                            <textarea id="contactMessage" name="message" placeholder="Escribe tu mensaje..." rows="5" required></textarea>
+                            <textarea id="contactMessage" name="message" placeholder="Escribe tu mensaje..." rows="5" maxlength="2000" required></textarea>
                         </div>
 
                         <div class="form-group">
@@ -278,23 +282,40 @@
     </footer>
 
     <script src="../js/main.js"></script>
+    <script src="../js/form-guard.js"></script>
     <script>
         const contactForm = document.getElementById('contactForm');
         if (contactForm) {
+            const contactGuard = createFormGuard(contactForm, { honeypotName: '_gotcha' });
+
             contactForm.addEventListener('submit', async function(e) {
                 e.preventDefault();
+
+                // Filtro anti-spam: a los bots se les muestra éxito sin enviar nada
+                const guardResult = contactGuard.check();
+                if (guardResult === 'bot') {
+                    showNotification('¡Mensaje enviado correctamente! Revisa tu correo electrónico.', 'success');
+                    contactForm.reset();
+                    return;
+                }
+                if (guardResult === 'too_fast' || guardResult === 'cooldown') {
+                    showNotification(guardResult === 'cooldown'
+                        ? 'Ya hemos recibido un mensaje desde este dispositivo. Espera un minuto antes de enviar otro.'
+                        : 'Revisa tu mensaje un momento antes de enviarlo.', 'error');
+                    return;
+                }
 
                 // 1. Recopilamos los datos de los inputs manualmente y los estructuramos en un objeto.
                 // Usamos JSON en lugar de FormData porque a Make.com le resulta más fácil leer el JSON
                 // automáticamente, y Formspree lo acepta igual de bien.
                 const payload = {
-                    name: document.getElementById('contactName').value,
-                    email: document.getElementById('contactEmail').value,
-                    subject: document.getElementById('contactSubject').value,
-                    message: document.getElementById('contactMessage').value,
+                    name: contactGuard.clean(document.getElementById('contactName').value, 100),
+                    email: contactGuard.clean(document.getElementById('contactEmail').value, 120),
+                    subject: contactGuard.clean(document.getElementById('contactSubject').value, 150),
+                    message: contactGuard.clean(document.getElementById('contactMessage').value, 2000),
                     subscribe: document.querySelector('input[name="subscribe"]').checked ? 'Sí' : 'No',
                     _subject: 'Nuevo mensaje desde el formulario de contacto',
-                    _replyto: document.getElementById('contactEmail').value
+                    _replyto: contactGuard.clean(document.getElementById('contactEmail').value, 120)
                 };
 
                 try {
@@ -325,6 +346,7 @@
                     if (respuestaFormspree.ok) {
                         showNotification('¡Mensaje enviado correctamente! Revisa tu correo electrónico.', 'success');
                         contactForm.reset();
+                        contactGuard.markSent();
                     } else {
                         const data = await respuestaFormspree.json();
                         const errorMessage = data.errors ? data.errors.map(error => error.message).join(', ') : 'No se pudo enviar el mensaje.';
