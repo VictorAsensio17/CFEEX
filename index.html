@@ -27,6 +27,7 @@
     <meta name="theme-color" content="#123a35">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/motion.css">
     <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 </head>
 <body>
@@ -93,12 +94,13 @@
                 border: 2px solid rgba(46, 204, 113, 0.8); /* Verde vibrante */
                 background: rgba(46, 204, 113, 0.15); /* Relleno semitransparente */
                 opacity: 0;
-                animation: radarPulse 2.5s infinite ease-out;
+                /* Dos ciclos al cargar y se detiene: llama la atención sin distraer */
+                animation: radarPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) 900ms 2 both;
             }
 
             /* Retardos para que las ondas salgan en secuencia */
-            .radar-wave:nth-child(2) { animation-delay: 0.8s; }
-            .radar-wave:nth-child(3) { animation-delay: 1.6s; }
+            .radar-wave:nth-child(2) { animation-delay: 1.7s; }
+            .radar-wave:nth-child(3) { animation-delay: 2.5s; }
 
             @keyframes radarPulse {
                 0% {
@@ -114,29 +116,7 @@
                 }
             }
 
-            /* --- Animación de Texto --- */
-            .hero-animated-text {
-                color: black; /* Letras blancas */
-                text-shadow: 2px 2px 6px rgba(46, 204, 113, 0.5); /* Sombra verde suave para resaltar */
-                animation: slideUpFade 1s ease-out forwards;
-                opacity: 0; /* Empieza invisible para la animación */
-            }
-
-            /* Retrasamos un poco el párrafo para un efecto más natural */
-            p.hero-animated-text {
-                animation-delay: 0.2s; 
-            }
-
-            @keyframes slideUpFade {
-                from {
-                    opacity: 0;
-                    transform: translateY(30px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
+            /* La entrada del texto se define en css/motion.css */
         </style>
 
         <div class="container">
@@ -149,11 +129,11 @@
                     </div>
                 <div class="hero-badge" style="position: relative; background: #e8f5e9; color: #2e7d32; border-radius: 20px; padding: 5px 15px; font-weight: bold; display: inline-block;">Comunidad Universitaria Activa</div>
                     </div>
-                <h1 class="hero-animated-text" style="color: #FFFFFF !important; text-shadow: 2px 4px 8px rgba(0,0,0,0.8), 0 0 30px rgba(0,0,0,0.6) !important; font-weight: 800;">Impulsa tu futuro financiero desde la facultad</h1>
-                <p class="hero-animated-text" style="color: #F8F9FA !important; text-shadow: 1px 2px 6px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7) !important; font-size: 1.15rem; font-weight: 500; line-height: 1.6;">Únete a la red líder de estudiantes de Extremadura apasionados por la economía y los mercados. Networking, análisis real y formación exclusiva.</p>
-                <div class="hero-buttons" style="position: relative; z-index: 3; animation: slideUpFade 1s ease-out 0.4s forwards; opacity: 0;">
-                    <a href="pages/form.html" class="btn btn-primary" style="color: #F8F9FA !important; text-shadow: 1px 2px 6px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7) !important; font-size: 1.15rem; font-weight: 500; line-height: 1.6;">Únete Ahora</a>
-                    <a href="pages/about.html" class="btn btn-secondary" style="color: #F8F9FA !important; text-shadow: 1px 2px 6px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7) !important; font-size: 1.15rem; font-weight: 500; line-height: 1.6;">Conocer más</a>
+                <h1 class="hero-animated-text" style="color: #FFFFFF; text-shadow: 0 2px 18px rgba(0,0,0,0.45); font-weight: 800;">Impulsa tu futuro financiero desde la facultad</h1>
+                <p class="hero-animated-text" style="color: rgba(255,255,255,0.92); text-shadow: 0 1px 12px rgba(0,0,0,0.45); font-size: 1.15rem; font-weight: 500; line-height: 1.6;">Únete a la red líder de estudiantes de Extremadura apasionados por la economía y los mercados. Networking, análisis real y formación exclusiva.</p>
+                <div class="hero-buttons" style="position: relative; z-index: 3;">
+                    <a href="pages/form.html" class="btn btn-primary" style="color: #FFFFFF; font-size: 1.05rem; font-weight: 600; line-height: 1.6;">Únete Ahora</a>
+                    <a href="pages/about.html" class="btn btn-secondary" style="color: #FFFFFF; font-size: 1.05rem; font-weight: 600; line-height: 1.6;">Conocer más</a>
                 </div>
             </div>
             <div class="hero-image" style="flex: 1; min-width: 300px; position: relative; z-index: 10;">
@@ -432,7 +412,7 @@
     </footer>
 
     <script>
-        document.getElementById('admissionForm').addEventListener('submit', function(e) {
+        document.getElementById('admissionForm')?.addEventListener('submit', function(e) {
             e.preventDefault(); // Evita que la página se recargue
             
             const form = this;
@@ -478,5 +458,6 @@
     </script>
 
 <script src="js/main.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

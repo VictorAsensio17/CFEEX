@@ -2,6 +2,9 @@
    JAVASCRIPT - CLUB FINANZAS EXTREMADURA
    ============================================ */
 
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+
 const resourcesViewport = document.querySelector('.resources-viewport');
 const resourcesTrack = document.querySelector('.resources-grid');
 const previousResourceButton = document.querySelector('.resources-arrow-prev');
@@ -22,7 +25,7 @@ if (resourcesViewport && resourcesTrack && previousResourceButton && nextResourc
         const gap = parseFloat(trackStyles.columnGap) || 0;
         resourcesViewport.scrollBy({
             left: direction * (firstCard.getBoundingClientRect().width + gap),
-            behavior: 'smooth'
+            behavior: scrollBehavior
         });
     };
 
@@ -87,7 +90,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             const target = document.querySelector(href);
             if (target) {
                 target.scrollIntoView({
-                    behavior: 'smooth',
+                    behavior: scrollBehavior,
                     block: 'start'
                 });
                 // Update active link
@@ -102,7 +105,7 @@ function scrollToSection(sectionId) {
     const element = document.getElementById(sectionId);
     if (element) {
         element.scrollIntoView({
-            behavior: 'smooth',
+            behavior: scrollBehavior,
             block: 'start'
         });
     }
@@ -242,7 +245,7 @@ function showNotification(message, type = 'info') {
         border-radius: 5px;
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
         z-index: 2000;
-        animation: slideIn 0.3s ease-out;
+        animation: slideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
         max-width: 400px;
     `;
     
@@ -253,8 +256,8 @@ function showNotification(message, type = 'info') {
 function removeNotification() {
     const notification = document.getElementById('notification');
     if (notification) {
-        notification.style.animation = 'slideOut 0.3s ease-out';
-        setTimeout(() => notification.remove(), 300);
+        notification.style.animation = prefersReducedMotion ? 'none' : 'slideOut 200ms cubic-bezier(0.4, 0, 1, 1) both';
+        setTimeout(() => notification.remove(), prefersReducedMotion ? 0 : 200);
     }
 }
 
@@ -263,51 +266,32 @@ const style = document.createElement('style');
 style.textContent = `
     @keyframes slideIn {
         from {
-            transform: translateX(400px);
+            transform: translateY(-12px);
             opacity: 0;
+            filter: blur(4px);
         }
         to {
-            transform: translateX(0);
+            transform: none;
             opacity: 1;
+            filter: none;
         }
     }
-    
+
+    /* La salida es más discreta que la entrada */
     @keyframes slideOut {
         from {
-            transform: translateX(0);
+            transform: none;
             opacity: 1;
         }
         to {
-            transform: translateX(400px);
+            transform: translateY(-6px);
             opacity: 0;
         }
     }
 `;
 document.head.appendChild(style);
 
-// Intersection Observer for fade-in animations
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver(function(entries) {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-            observer.unobserve(entry.target);
-        }
-    });
-}, observerOptions);
-
-// Apply fade-in effect to elements
-document.querySelectorAll('.pillar-card, .event-card, .resource-card, .stat-card').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(el);
-});
+// Las animaciones de aparición al hacer scroll viven en js/motion.js
 
 // Market data update simulation
 function updateMarketData() {
