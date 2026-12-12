@@ -244,7 +244,181 @@
 }
 
 /* ============================================
-   8. ACCESIBILIDAD: MENOS MOVIMIENTO
+   8. BARRA DE PROGRESO DE LECTURA
+   Línea fina bajo la navegación ligada al scroll (sin JS).
+   Orienta en páginas largas; solo en navegadores con scroll-driven animations.
+   ============================================ */
+
+@keyframes cfx-progress {
+    to { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .navbar::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background: var(--primary-color);
+            transform: scaleX(0);
+            transform-origin: left center;
+            pointer-events: none;
+            animation: cfx-progress linear both;
+            animation-timeline: scroll(root block);
+        }
+    }
+}
+
+/* ============================================
+   9. TITULAR DE CABECERA: entrada palabra a palabra
+   motion.js divide el h1 en palabras (.cfx-word) y desactiva la entrada en bloque.
+   ============================================ */
+
+@keyframes cfx-word-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.35em);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+.cfx-motion .hero .hero-content > h1.cfx-split {
+    animation: none;
+}
+
+.cfx-word {
+    display: inline-block;
+    animation: cfx-word-enter 560ms var(--ease-out) both;
+    animation-delay: calc(210ms + var(--w, 0) * 45ms);
+}
+
+/* ============================================
+   10. ETIQUETAS DE SECCIÓN: línea de acento que se dibuja al aparecer
+   ============================================ */
+
+.pillars h2::after,
+.section-header h2::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 2px;
+    margin: 10px auto 0;
+    border-radius: 2px;
+    background: var(--primary-color);
+}
+
+.cfx-motion .pillars h2::after,
+.cfx-motion .section-header h2::after {
+    transform: scaleX(0);
+    transition: transform 700ms var(--ease-out) 250ms;
+}
+
+.cfx-motion .pillars h2.is-visible::after,
+.cfx-motion .section-header.is-visible h2::after {
+    transform: none;
+}
+
+/* ============================================
+   11. TARJETAS: barra superior que entra desde la izquierda al pasar el ratón
+   Solo con ratón; la salida es más rápida que la entrada.
+   ============================================ */
+
+@media (hover: hover) and (pointer: fine) {
+    .pillar-card,
+    .event-card,
+    .resource-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pillar-card::before,
+    .event-card::before,
+    .resource-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 180ms var(--ease-out);
+        pointer-events: none;
+    }
+
+    .pillar-card:hover::before,
+    .event-card:hover::before,
+    .resource-card:hover::before {
+        transform: none;
+        transition-duration: 360ms;
+    }
+}
+
+/* ============================================
+   12. ENLACES "VER MÁS →": la flecha se adelanta un poco
+   motion.js envuelve la flecha en .cfx-arrow.
+   ============================================ */
+
+.cfx-arrow {
+    display: inline-block;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.view-all:hover .cfx-arrow,
+.view-all:focus-visible .cfx-arrow {
+    transform: translateX(3px);
+}
+
+/* ============================================
+   13. CARRUSEL DE GRÁFICAS: el título cambia con un fundido corto
+   ============================================ */
+
+@keyframes cfx-swap {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.chart-carousel-title.is-swapping {
+    display: inline-block;
+    animation: cfx-swap 220ms var(--ease-out);
+}
+
+/* ============================================
+   14. FORMULARIO: aviso de campo inválido y mensaje de estado
+   ============================================ */
+
+@keyframes cfx-nudge {
+    0%, 100% { transform: none; }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-2px); }
+}
+
+.cfx-invalid {
+    animation: cfx-nudge 300ms var(--ease-out);
+}
+
+#formStatus {
+    animation: cfx-enter 320ms var(--ease-out);
+}
+
+/* ============================================
+   15. ACCESIBILIDAD: MENOS MOVIMIENTO
    ============================================ */
 
 @media (prefers-reduced-motion: reduce) {

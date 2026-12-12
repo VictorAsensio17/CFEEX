@@ -32,6 +32,56 @@
         }
     });
 
+    /* --- Titular de cabecera: palabra a palabra --- */
+    document.querySelectorAll('.hero .hero-content > h1').forEach((heading) => {
+        if (heading.children.length) return; // solo titulares de texto plano
+        const words = heading.textContent.trim().split(/\s+/);
+        heading.textContent = '';
+        words.forEach((word, i) => {
+            const span = document.createElement('span');
+            span.className = 'cfx-word';
+            span.style.setProperty('--w', String(Math.min(i, 10)));
+            span.textContent = word;
+            heading.append(span, i < words.length - 1 ? ' ' : '');
+        });
+        heading.classList.add('cfx-split');
+    });
+
+    /* --- Enlaces "Ver ... →": la flecha se mueve por separado --- */
+    document.querySelectorAll('.view-all').forEach((link) => {
+        const text = link.lastChild;
+        if (!text || text.nodeType !== Node.TEXT_NODE || !text.textContent.trim().endsWith('→')) return;
+        text.textContent = text.textContent.replace(/\s*→\s*$/, '');
+        const arrow = document.createElement('span');
+        arrow.className = 'cfx-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        link.append(arrow);
+    });
+
+    /* --- Carrusel de gráficas: fundido del título al cambiar --- */
+    document.querySelectorAll('.chart-carousel-title').forEach((title) => {
+        let previous = title.textContent;
+        new MutationObserver(() => {
+            if (title.textContent === previous) return;
+            previous = title.textContent;
+            title.classList.remove('is-swapping');
+            void title.offsetWidth; // reinicia la animación
+            title.classList.add('is-swapping');
+        }).observe(title, { childList: true, characterData: true, subtree: true });
+    });
+
+    /* --- Formularios: pequeño aviso en el campo inválido --- */
+    document.querySelectorAll('form').forEach((form) => {
+        form.addEventListener('invalid', (event) => {
+            const field = event.target.closest('.form-group') || event.target;
+            field.classList.remove('cfx-invalid');
+            void field.offsetWidth;
+            field.classList.add('cfx-invalid');
+            field.addEventListener('animationend', () => field.classList.remove('cfx-invalid'), { once: true });
+        }, true);
+    });
+
     if (!('IntersectionObserver' in window)) return;
 
     /* --- Aparición al hacer scroll --- */
