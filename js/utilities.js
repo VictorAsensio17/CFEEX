@@ -264,7 +264,9 @@ class DOMHelper {
         });
 
         if (content) {
-            element.innerHTML = content;
+            // Se usa textContent (no innerHTML) para no abrir un posible XSS
+            // si en el futuro se pasa aquí texto proporcionado por el usuario.
+            element.textContent = content;
         }
 
         return element;

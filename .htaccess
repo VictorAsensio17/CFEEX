@@ -1,3 +1,9 @@
+# NOTA: este fichero SOLO lo aplica un servidor Apache. GitHub Pages lo ignora
+# por completo, así que estas cabeceras NO están activas en el alojamiento actual
+# (cfeex.es en GitHub Pages). La protección de contenido se define ahora mediante
+# una etiqueta <meta Content-Security-Policy> en el <head> de cada página.
+# Se conserva por si en el futuro se migra a un hosting con Apache.
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
